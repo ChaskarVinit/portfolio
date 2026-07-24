@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinit Chaskar — Penetration Tester &amp; Bug Bounty Researcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d13;
+    --panel: #11151d;
+    --panel-alt: #161b25;
+    --border: #232a38;
+    --border-soft: #1b2129;
+    --text: #e7e9ee;
+    --text-muted: #909aac;
+    --text-dim: #5b6577;
+    --amber: #e8a33d;
+    --amber-dim: #a97a34;
+    --teal: #4fb0a5;
+    --red: #d9635f;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --maxw: 920px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 800px 500px at 15% -10%, rgba(232,163,61,0.06), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 90% 10%, rgba(79,176,165,0.05), transparent 60%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: var(--teal); text-decoration: none; }
+  a:hover{ color: var(--amber); }
+  a:focus-visible, button:focus-visible{
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+  }
+
+  ::selection{ background: rgba(232,163,61,0.3); color: #fff; }
+
+  .wrap{
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10,13,19,0.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .nav .wrap{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+  }
+  .nav-brand{
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .nav-brand .prompt{ color: var(--teal); }
+  .nav-brand .cursor{
+    display:inline-block;
+    width:8px; height:14px;
+    background: var(--amber);
+    margin-left: 2px;
+    vertical-align: -2px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .nav-links{
+    display: flex;
+    gap: 22px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+  }
+  .nav-links a{
+    color: var(--text-muted);
+    padding: 6px 0;
+    position: relative;
+  }
+  .nav-links a::before{ content: "./"; color: var(--text-dim); }
+  .nav-links a:hover{ color: var(--amber); }
+  .nav-toggle{ display:none; }
+
+  @keyframes blink{ 50%{ opacity: 0; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 76px 0 64px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .terminal{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  .terminal-bar .path{ margin-left: 4px; }
+  .terminal-body{
+    padding: 22px 22px 26px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--text-muted);
+    min-height: 268px;
+  }
+  .terminal-body .ln{ margin: 0 0 4px; white-space: pre-wrap; }
+  .terminal-body .prompt-sym{ color: var(--teal); }
+  .terminal-body .cmd{ color: var(--text); }
+  .terminal-body .ok{ color: var(--amber); }
+  .terminal-body .dim{ color: var(--text-dim); }
+  .terminal-body .cur{
+    display:inline-block; width:8px; height:14px;
+    background: var(--amber); vertical-align:-2px;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .hero-head{
+    margin-top: 30px;
+    display:flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .hero h1{
+    font-family: var(--mono);
+    font-size: clamp(26px, 4.4vw, 38px);
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .hero .role{
+    color: var(--text-muted);
+    font-size: 16px;
+    margin: 0;
+    max-width: 520px;
+  }
+  .hero .role strong{ color: var(--amber); font-weight: 600; }
+  .hero-cta{
+    display:flex;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .btn{
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .btn:hover{ border-color: var(--amber); color: var(--amber); }
+  .btn.primary{
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #14100a;
+    font-weight: 600;
+  }
+  .btn.primary:hover{ background: #f0af4d; color: #14100a; }
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{
+    padding: 68px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin: 0 0 14px;
+  }
+  .eyebrow::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background: var(--border);
+  }
+  h2.title{
+    font-family: var(--mono);
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 600;
+    margin: 0 0 22px;
+    color: var(--text);
+  }
+
+  .reveal{
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.in-view{ opacity: 1; transform: translateY(0); }
+
+  /* ---------- ABOUT ---------- */
+  .about p{
+    max-width: 700px;
+    color: var(--text-muted);
+    font-size: 15.5px;
+    margin: 0 0 18px;
+  }
+  .about strong{ color: var(--text); font-weight: 600; }
+  .about .tag-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top: 22px;
+  }
+  .pill{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- CASE FILE (report-card component) ---------- */
+  .case-file{
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .case-file:last-child{ margin-bottom: 0; }
+  .case-head{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .case-id{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+  }
+  .case-status{
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 4px;
+  }
+  .status-active{ background: rgba(232,163,61,0.12); color: var(--amber); border: 1px solid rgba(232,163,61,0.3); }
+  .status-resolved{ background: rgba(79,176,165,0.12); color: var(--teal); border: 1px solid rgba(79,176,165,0.3); }
+  .case-body{ padding: 20px 18px 22px; }
+  .case-body h3{
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--text);
+  }
+  .case-org{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 0 0 14px;
+    font-family: var(--mono);
+  }
+  .case-body p{
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0 0 12px;
+    max-width: 640px;
+  }
+  .case-body ul{
+    margin: 12px 0 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .case-body li{ margin-bottom: 6px; }
+
+  /* ---------- PROJECT ---------- */
+  .project-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .project-copy{ padding: 26px; }
+  .project-copy h3{
+    font-size: 18px;
+    margin: 0 0 4px;
+    color: var(--text);
+  }
+  .project-copy .stack{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--teal);
+    margin: 0 0 16px;
+  }
+  .project-copy p{
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0;
+  }
+  .project-visual{
+    background: var(--panel-alt);
+    border-left: 1px solid var(--border);
+    padding: 22px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .project-visual .scan-line{
+    display:flex; justify-content:space-between;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--border-soft);
+  }
+  .project-visual .scan-line:last-child{ border-bottom:none; }
+  .project-visual .open{ color: var(--amber); }
+  .project-visual .closed{ color: var(--text-dim); }
+
+  /* ---------- SPEAKING ---------- */
+  .talk-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .talk-card{
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 20px;
+    display:flex;
+    flex-direction: column;
+  }
+  .talk-date{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .talk-topic{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 0.02em;
+    margin: 0 0 8px;
+    line-height: 1.4;
+  }
+  .talk-card h3{
+    font-size: 15.5px;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .talk-card p{
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin: 0;
+    flex: 1;
+  }
+
+  /* ---------- ACHIEVEMENTS ---------- */
+  .ach-hero{
+    border: 1px solid rgba(232,163,61,0.35);
+    background: linear-gradient(135deg, rgba(232,163,61,0.08), transparent 60%);
+    border-radius: 8px;
+    padding: 28px 26px;
+    margin-bottom: 18px;
+    display:flex;
+    gap: 22px;
+    align-items:center;
+    flex-wrap: wrap;
+  }
+  .ach-figure{
+    font-family: var(--mono);
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .ach-figure span{ font-size: 16px; opacity: 0.7; }
+  .ach-hero-copy h3{
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .ach-hero-copy p{
+    margin:0;
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 480px;
+  }
+  .ach-row{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .ach-item{
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    background: var(--panel);
+  }
+  .ach-item .num{
+    font-family: var(--mono);
+    color: var(--teal);
+    font-size: 22px;
+    font-weight: 600;
+    display:block;
+    margin-bottom: 6px;
+  }
+  .ach-item p{
+    margin:0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .skill-group{
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    background: var(--panel);
+  }
+  .skill-group h3{
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    letter-spacing: 0.02em;
+    margin: 0 0 10px;
+  }
+  .skill-group p.note{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin: 10px 0 0;
+    line-height: 1.5;
+  }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+  }
+
+  /* ---------- EDUCATION ---------- */
+  .edu-list{ border-left: 2px solid var(--border); padding-left: 22px; }
+  .edu-item{ position: relative; padding-bottom: 26px; }
+  .edu-item:last-child{ padding-bottom: 0; }
+  .edu-item::before{
+    content:"";
+    position:absolute;
+    left: -27px;
+    top: 4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--teal);
+  }
+  .edu-item.current::before{ border-color: var(--amber); background: var(--amber); }
+  .edu-date{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .edu-item h3{ font-size: 15.5px; margin: 0 0 3px; color: var(--text); }
+  .edu-item p{ font-size: 13.5px; color: var(--text-muted); margin: 0; }
+  .cert-note{
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 13.5px;
+    color: var(--text-dim);
+  }
+  .cert-note strong{ color: var(--text-muted); }
+
+  /* ---------- FOOTER / CONTACT ---------- */
+  footer{ padding: 60px 0 50px; }
+  .contact-box{
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 34px;
+    text-align:center;
+  }
+  .contact-box h2{
+    font-family: var(--mono);
+    font-size: 22px;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .contact-box p{
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0 0 22px;
+  }
+  .contact-links{
+    display:flex;
+    justify-content:center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .foot-meta{
+    text-align:center;
+    margin-top: 30px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 760px){
+    .nav-links{ display:none; }
+    .hero{ padding: 54px 0 44px; }
+    .hero-head{ flex-direction: column; align-items: flex-start; }
+    .project-grid{ grid-template-columns: 1fr; }
+    .project-visual{ border-left:none; border-top:1px solid var(--border); }
+    .talk-grid{ grid-template-columns: 1fr; }
+    .ach-row{ grid-template-columns: 1fr; }
+    .skills-grid{ grid-template-columns: 1fr; }
+    .terminal-body{ font-size: 12px; min-height: 300px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .reveal{ opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="nav-brand"><span class="prompt">vinit@security</span>:~$<span class="cursor"></span></div>
+    <div class="nav-links">
+      <a href="#about">about</a>
+      <a href="#work">work</a>
+      <a href="#projects">projects</a>
+      <a href="#speaking">speaking</a>
+      <a href="#achievements">achievements</a>
+      <a href="#skills">skills</a>
+      <a href="#education">education</a>
+      <a href="#contact">contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="terminal">
+      <div class="terminal-bar"><span class="dim">bash</span><span class="path">— ~/vinit-chaskar</span></div>
+      <div class="terminal-body" id="typewriter"></div>
+    </div>
+
+    <div class="hero-head">
+      <div>
+        <h1>Vinit Chaskar</h1>
+        <p class="role">Penetration tester and bug bounty researcher who <strong>builds</strong> the labs other people learn from, and <strong>finds</strong> the bugs production systems missed.</p>
+      </div>
+      <div class="hero-cta">
+        <a href="#work" class="btn primary">See the work</a>
+        <a href="#contact" class="btn">Get in touch</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap reveal">
+    <p class="eyebrow">// about</p>
+    <div class="about">
+      <p>I found a live vulnerability, reported it responsibly, and got paid <strong>$150</strong> for it. That single disclosure tells you more about how I work than any job title could: I look for the flaw nobody else has found, I document it clearly enough for a developer to fix it in minutes, and I don't stop at "found it" until it's actually closed.</p>
+      <p>That instinct shows up everywhere else I work. At <strong>OffSecDiary</strong>, I build the CTF challenges and vulnerable labs that other people learn from. On stage at <strong>Netrinix Academy</strong>, <strong>The DarkNet Community</strong>, and <strong>Razz Security Academy</strong>, I've explained command injection, IDOR, and stored XSS to students who walked in without the vocabulary and walked out able to spot those bugs themselves. I hold <strong>rank 9</strong> in Devsly.io's Hall of Fame, and I keep adding to my reputation across HackerOne and Bugcrowd.</p>
+      <p>I'm still early in my formal education — a second-year Bachelor's student at Flora Institute of Technology — but the gap between "still studying" and "already shipping" is exactly where I operate. Where I'm headed next: red teaming, threat intelligence, and the security problems that show up when infrastructure moves to the cloud faster than anyone can review it by hand.</p>
+      <div class="tag-row">
+        <span class="pill">Red Teaming</span>
+        <span class="pill">Threat Intelligence</span>
+        <span class="pill">Cloud Security</span>
+        <span class="pill">DevSecOps</span>
+        <span class="pill">Bug Bounty</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap reveal">
+    <p class="eyebrow">// work experience</p>
+    <h2 class="title">Building the ranges people learn from</h2>
+
+    <div class="case-file">
+      <div class="case-head">
+        <span class="case-id">CASE-01 · OFFSECDIARY (INDIA)</span>
+        <span class="case-status status-active">Ongoing</span>
+      </div>
+      <div class="case-body">
+        <h3>Security Associate Lead &amp; CTF Developer</h3>
+        <p class="case-org">November 2025 — May 2026</p>
+        <p>I design the challenges that teach people how attackers actually think. Every lab starts with a real-world attack pattern, not a textbook example — command injection points, broken access controls, unsanitized inputs — then gets built out into a vulnerable environment a student can actually break.</p>
+        <ul>
+          <li>Design and build CTF challenges and vulnerable labs from scratch</li>
+          <li>Simulate real-world attack scenarios for hands-on, practical learning</li>
+          <li>Write the flags and walkthroughs, then validate each challenge's difficulty so it teaches something without being unfair</li>
+          <li>Support a growing community learning web security and ethical hacking through the labs I built</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap reveal">
+    <p class="eyebrow">// projects</p>
+    <h2 class="title">Port scanner, on hardware that has no business running one</h2>
+
+    <div class="project-grid">
+      <div class="project-copy">
+        <h3>Port Scanner — Raspberry Pi Pico W</h3>
+        <p class="stack">MicroPython · Networking · Embedded Systems</p>
+        <p>A lightweight network scanning tool for open-port detection, built to run directly on a Raspberry Pi Pico W. The interesting part isn't the port scan itself — Nmap and RustScan already do that well. The interesting part is choosing to build it on constrained embedded hardware instead of a full Linux box, which forces the same tradeoffs a real hardware implant or field drop box has to make: low power, small footprint, no assumption that a full OS is there to help.</p>
+      </div>
+      <div class="project-visual">
+        <div class="scan-line"><span>22/tcp</span><span class="open">open</span></div>
+        <div class="scan-line"><span>80/tcp</span><span class="open">open</span></div>
+        <div class="scan-line"><span>443/tcp</span><span class="open">open</span></div>
+        <div class="scan-line"><span>3306/tcp</span><span class="closed">closed</span></div>
+        <div class="scan-line"><span>8080/tcp</span><span class="closed">filtered</span></div>
+        <div class="scan-line"><span>scan time</span><span>0.9s</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="speaking">
+  <div class="wrap reveal">
+    <p class="eyebrow">// speaking &amp; community</p>
+    <h2 class="title">Three rooms, four vulnerability classes</h2>
+
+    <div class="talk-grid">
+      <div class="talk-card">
+        <div class="talk-date">11 MAR 2026</div>
+        <p class="talk-topic">OS Command Injection</p>
+        <h3>Netrinix Academy</h3>
+        <p>A beginner-friendly session on command injection: what it is, how it shows up in real applications, and how to prevent it.</p>
+      </div>
+      <div class="talk-card">
+        <div class="talk-date">14 MAR 2026</div>
+        <p class="talk-topic">Command Injection &amp; IDOR</p>
+        <h3>The DarkNet Community</h3>
+        <p>An in-depth session covering exploitation techniques and defense strategies for command injection and Insecure Direct Object Reference.</p>
+      </div>
+      <div class="talk-card">
+        <div class="talk-date">21 MAR 2026</div>
+        <p class="talk-topic">Stored XSS · Open Redirect · Google Dorking</p>
+        <h3>Razz Security Academy</h3>
+        <p>Practical demonstrations of real-world attack scenarios and mitigation methods, built for students to try themselves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="wrap reveal">
+    <p class="eyebrow">// achievements</p>
+    <h2 class="title">Proof that holds up outside a resume</h2>
+
+    <div class="ach-hero">
+      <div class="ach-figure">$150<span> USD</span></div>
+      <div class="ach-hero-copy">
+        <h3>First bug bounty, responsibly disclosed</h3>
+        <p>A live system, a real flaw, and a fix that happened because I reported it the right way instead of sitting on it.</p>
+      </div>
+    </div>
+
+    <div class="ach-row">
+      <div class="ach-item">
+        <span class="num">#9</span>
+        <p>Hall of Fame rank on Devsly.io — an independent confirmation the findings hold up.</p>
+      </div>
+      <div class="ach-item">
+        <span class="num">+5</span>
+        <p>Reputation points earned across vulnerability disclosure programs.</p>
+      </div>
+      <div class="ach-item">
+        <span class="num">3×</span>
+        <p>Guest cybersecurity sessions delivered to student communities across three organizations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap reveal">
+    <p class="eyebrow">// skills</p>
+    <h2 class="title">What I actually reach for</h2>
+
+    <div class="skills-grid">
+      <div class="skill-group">
+        <h3>Penetration Testing &amp; Assessment</h3>
+        <div class="chip-row">
+          <span class="chip">Penetration Testing</span>
+          <span class="chip">Vulnerability Assessment</span>
+          <span class="chip">Network Security</span>
+          <span class="chip">Web Application Security</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>Web Vulnerability Classes</h3>
+        <div class="chip-row">
+          <span class="chip">Command Injection</span>
+          <span class="chip">IDOR</span>
+          <span class="chip">Stored XSS</span>
+          <span class="chip">Open Redirect</span>
+          <span class="chip">Google Dorking</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>Tools &amp; Technologies</h3>
+        <div class="chip-row">
+          <span class="chip">Burp Suite</span>
+          <span class="chip">Nmap</span>
+          <span class="chip">RustScan</span>
+          <span class="chip">Metasploit</span>
+          <span class="chip">Wireshark</span>
+        </div>
+        <p class="note">Burp Suite is where the XSS and IDOR sessions come from in practice — intercepting and replaying requests until a broken access control shows itself.</p>
+      </div>
+      <div class="skill-group">
+        <h3>Programming &amp; Systems</h3>
+        <div class="chip-row">
+          <span class="chip">Python</span>
+          <span class="chip">Bash</span>
+          <span class="chip">SQL</span>
+          <span class="chip">Kali Linux</span>
+          <span class="chip">Ubuntu</span>
+          <span class="chip">Windows</span>
+        </div>
+      </div>
+      <div class="skill-group" style="grid-column: 1 / -1;">
+        <h3>Bug Bounty Platforms</h3>
+        <div class="chip-row">
+          <span class="chip">HackerOne</span>
+          <span class="chip">Bugcrowd</span>
+        </div>
+        <p class="note">Responsible disclosure isn't a policy I follow here — it's the process that turned a vulnerability I found into a $150 payout and a Hall of Fame rank.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap reveal">
+    <p class="eyebrow">// education</p>
+    <h2 class="title">Coursework catching up to the fieldwork</h2>
+
+    <div class="edu-list">
+      <div class="edu-item current">
+        <div class="edu-date">2025 — Present</div>
+        <h3>Bachelor in Computer Engineering (2nd Year)</h3>
+        <p>Flora Institute of Technology, Pune</p>
+      </div>
+      <div class="edu-item">
+        <div class="edu-date">2023 — 2025 · Aggregate 79.60%</div>
+        <h3>Diploma in Computer Engineering</h3>
+        <p>Navsahyadri Group of Institutions, Pune</p>
+      </div>
+      <div class="edu-item">
+        <div class="edu-date">2021 — 2023</div>
+        <h3>Higher Secondary Education (PCB)</h3>
+        <p>Chavan College</p>
+      </div>
+    </div>
+
+    <div class="cert-note">
+      <strong>Certifications &amp; training:</strong> Certified Information Security and Ethical Hacking (CISEH) — Secure Wave Technologies · Introduction to Hacking Methodology — Simply Cyber Academy · Virtual Cyber Security Internship — ShadowFox · Cyber Security and Ethical Hacking Intern — Digisuraksha Parhari Foundation · CYBERZERO Internship Program — Cybersecurity Council For India
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap reveal">
+    <div class="contact-box">
+      <h2>$ contact --initiate</h2>
+      <p>Open to penetration testing, bug bounty collaboration, and CTF work. Reach out directly.</p>
+      <div class="contact-links">
+        <a href="mailto:vinitchaskar21@gmail.com" class="btn primary">Email me</a>
+        <a href="https://www.linkedin.com/in/vinit-chaskar-0a54a9351" class="btn" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ChaskarVinit" class="btn" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="foot-meta">Pune, Maharashtra, India</div>
+  </div>
+</footer>
+
+<script>
+  // Hero terminal typewriter sequence
+  const lines = [
+    { text: "whoami", type: "cmd", prompt: true },
+    { text: "vinit_chaskar — penetration tester / ctf developer", type: "dim" },
+    { text: "", type: "dim" },
+    { text: "nmap -sV --script=vuln target.reveal", type: "cmd", prompt: true },
+    { text: "Discovered open service: web-application-security", type: "dim" },
+    { text: "Discovered open service: bug-bounty-research", type: "dim" },
+    { text: "", type: "dim" },
+    { text: "cat achievements.log", type: "cmd", prompt: true },
+    { text: "[+] $150 bounty confirmed — responsible disclosure", type: "ok" },
+    { text: "[+] Hall of Fame rank #9 — devsly.io", type: "ok" },
+    { text: "[+] 3 guest sessions delivered to security communities", type: "ok" },
+  ];
+
+  const el = document.getElementById('typewriter');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderStatic(){
+    el.innerHTML = lines.map(l => {
+      if(l.prompt) return `<p class="ln"><span class="prompt-sym">$</span> <span class="cmd">${l.text}</span></p>`;
+      return `<p class="ln ${l.type}">${l.text || '&nbsp;'}</p>`;
+    }).join('');
+  }
+
+  if(reduceMotion){
+    renderStatic();
+  } else {
+    let li = 0;
+    function typeLine(){
+      if(li >= lines.length) return;
+      const l = lines[li];
+      const p = document.createElement('p');
+      p.className = 'ln';
+      el.appendChild(p);
+      let ci = 0;
+      const prefix = l.prompt ? '<span class="prompt-sym">$</span> ' : '';
+      const cls = l.prompt ? 'cmd' : l.type;
+      const full = l.text;
+
+      function typeChar(){
+        if(ci <= full.length){
+          p.innerHTML = prefix + `<span class="${cls}">` + full.slice(0, ci) + '</span>' + (ci < full.length ? '<span class="cur"></span>' : '');
+          ci++;
+          setTimeout(typeChar, l.prompt ? 22 : 8);
+        } else {
+          li++;
+          setTimeout(typeLine, l.text === "" ? 80 : 220);
+        }
+      }
+      typeChar();
+    }
+    typeLine();
+  }
+
+  // Scroll reveal
+  if(!reduceMotion){
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(elm => observer.observe(elm));
+  } else {
+    document.querySelectorAll('.reveal').forEach(elm => elm.classList.add('in-view'));
+  }
+</script>
+
+</body>
+</html>
